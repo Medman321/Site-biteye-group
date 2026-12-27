@@ -118,6 +118,16 @@ Le site (`index.html`, `favicon.svg`, `CNAME`) est publié par GitHub Pages sur 
 - **Cachet de BitEye (consigne du demandeur du 19/11/2026 : « garde ce cachet dans ta base de données pour le mettre à ma demande »)** : le cachet rond de SARL BIT EYE est rangé dans le Drive, `02_Bibliothèque/Charte et logos/Cachet rond SARL BIT EYE.png` (id `1O-QHEY3ttb2qrgOREKh6HxBxj8HVwDoQ`). Il est posé seulement sur demande, jamais d'office. Méthode : télécharger le PDF de la plateforme (`get_invoice_pdf` / `get_estimate_pdf`, puis curl sur cloud.biteye-group.com), récupérer le cachet depuis le Drive dans le scratchpad, puis `python3 .claude/facturation/apposer_cachet.py <pdf> <cachet.png> <sortie.pdf>` (cadre « Cachet et signature » de la dernière page, 150 pt de large) ; vérifier l'image de la page avant l'envoi. Le fichier du cachet n'est jamais versé dans ce dépôt public, ni dans une issue ou un artefact.
 - Suppression : un refus de `delete_invoice` / `delete_estimate` (« It may have a payment or another linked record ») peut être faux. Toujours relire le document par `get_invoice` / `get_estimate` : « Not found » veut dire qu'il est bien supprimé ; s'il existe encore, réessayer une fois.
 
+## Envois par e-mail (règle du demandeur du 27/12/2026)
+
+Consigne : « une fois je te demande de transmettre un devis ou facture ou autre par mail tu demandes la ou les personnes à qui je dois envoyer, et l'explication du texte qui accompagne l'email et toi tu organises tout et tu envoies ».
+
+- **L'e-mail est le canal retenu** pour écrire aux collaborateurs et transmettre des documents (WhatsApp écarté le 27/12/2026).
+- **Deux questions, et seulement celles-là** (AskUserQuestion), sauf si la demande y répond déjà : 1) le ou les destinataires ; 2) l'idée du texte qui accompagne l'e-mail.
+- **Puis Claude organise et envoie sans autre validation** (autorisation durable du demandeur) : objet clair, texte rédigé en français professionnel à partir de son explication, signature « Mohamed BOUCHENINE – SARL BIT EYE », pièces jointes à jour (PDF téléchargé de la plateforme et vérifié ; cachet seulement si demandé), envoi par Gmail.
+- **Adresses** : celles des collaborateurs viennent de la plateforme (`get_reference_data`, liste du personnel) ; celles des clients, de leur fiche. Un nom ambigu ou sans adresse : demander, ne jamais deviner. Aucune adresse n'est écrite dans ce dépôt public.
+- **Après l'envoi** : compte rendu en une ligne (destinataires, objet, pièces jointes).
+
 ## n8n (automatisations)
 
 - Skills `n8n-*` et `using-n8n-mcp-skills` (pack `czlonkowski/n8n-skills` v1.37.1, MIT, licence dans `.claude/skills/n8n-licence/`) : toujours commencer par `using-n8n-mcp-skills` pour toute tâche n8n. Les hooks du plugin ne sont pas installés.
