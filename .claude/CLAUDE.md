@@ -1,5 +1,9 @@
 # Consignes Claude — dépôt Site BitEye
 
+## Salle de montage (démarche par défaut depuis le 28/12/2026)
+
+Le demandeur dépose ses vidéos brutes dans l'interface « BitEye Montage » et y discute ; Claude monte dans la même timeline. Méthode, adresse et modèle de données : skill `montage-studio`. Un message « [BitEye Montage] … » se traite et se répond dans l'interface. L'équipe ci-dessous reste disponible pour les productions complètes (motion design, premium).
+
 ## Demandes de vidéo : l'équipe et l'ordre de passage
 
 Toute demande de vidéo, pub, reel, story, spot, clip ou motion design suit la méthode `.claude/skills/biteye-video-ad/SKILL.md`, avec l'équipe ci-dessous. Les agents 9 à 13 ne sont lancés que si le plan d'efficacité (8) les juge utiles.

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>BitEye Montage</title>
+<meta name="claude:search" content="Studio de montage vidéo en ligne, comparable à un logiciel de montage professionnel : médiathèque de rushes, moniteur, timeline multipiste, réglages de plan, titres et transitions. On y dépose des vidéos brutes et on discute avec Claude, qui fait le montage dans la même timeline. Interface bleu nuit et turquoise.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <img src="logo.png" alt="" width="26" height="26">
+  <button id="projBtn" class="ghost" aria-haspopup="true"><b id="projName">Montage</b><span aria-hidden="true">▾</span></button>
+  <span id="save" role="status"></span>
+  <span class="sp"></span>
+  <button id="undo" class="ic" title="Annuler (Ctrl+Z)" aria-label="Annuler">↶</button>
+  <button id="redo" class="ic" title="Rétablir (Ctrl+Maj+Z)" aria-label="Rétablir">↷</button>
+  <button id="versBtn" class="ghost">Versions</button>
+  <button id="exportBtn" class="main">Rendu final</button>
+  <claude-share><button class="ghost" hidden>Partager</button></claude-share>
+</header>
+<nav id="tabs" aria-label="Panneaux"><button data-p="chat" class="on">Discussion</button><button data-p="bin">Rushes</button><button data-p="insp">Réglages</button></nav>
+<main>
+  <section id="bin" aria-label="Médiathèque">
+    <div class="seg" role="tablist"><button data-b="media" class="on">Rushes</button><button data-b="titles">Titres</button><button data-b="renders">Rendus</button></div>
+    <div id="binBody"></div>
+  </section>
+  <section id="view" aria-label="Moniteur">
+    <div id="stage"><canvas id="cv"></canvas><div id="safe" hidden></div><p id="empty"></p></div>
+    <div id="transport">
+      <span id="tc" class="tn">00:00:00</span>
+      <button class="ic" data-a="home" title="Début" aria-label="Aller au début">⏮</button>
+      <button class="ic" data-a="b1" title="Image précédente (←)" aria-label="Image précédente">‹</button>
+      <button class="ic play" id="play" title="Lecture (Espace)" aria-label="Lecture">▶</button>
+      <button class="ic" data-a="f1" title="Image suivante (→)" aria-label="Image suivante">›</button>
+      <button class="ic" data-a="safe" title="Zones sûres Instagram et TikTok" aria-label="Afficher les zones sûres">⛶</button>
+      <span id="len" class="tn">00:00:00</span>
+    </div>
+  </section>
+  <section id="insp" aria-label="Réglages du plan"><div id="inspBody"></div></section>
+  <section id="chat" aria-label="Discussion avec Claude">
+    <div id="who"><span id="dot"></span><span id="whoT">Connexion…</span></div>
+    <div id="log" aria-live="polite"></div>
+    <form id="form">
+      <div id="ctx"></div>
+      <div id="drop"></div>
+      <div class="row"><textarea id="msg" rows="2" placeholder="Dites à Claude ce que vous voulez monter ou corriger" aria-label="Message à Claude"></textarea>
+      <button type="button" id="mic" class="ic" title="Dicter" aria-label="Dicter le message" hidden>🎙</button><button class="main" id="send">Envoyer</button></div>
+    </form>
+  </section>
+  <section id="tl" aria-label="Timeline">
+    <div id="tools">
+      <button data-a="split" title="Couper à la tête de lecture (S)">Couper</button>
+      <button data-a="del" title="Supprimer (Suppr)">Supprimer</button>
+      <button data-a="ripple" title="Supprimer et refermer le trou (Maj+Suppr)">Supprimer et raccorder</button>
+      <button data-a="dup" title="Dupliquer (D)">Dupliquer</button>
+      <button data-a="mark" title="Poser un repère (M)">Repère</button>
+      <button data-a="in" title="Début de plage (I)">Début</button><button data-a="out" title="Fin de plage (O)">Fin</button>
+      <button data-a="snap" id="snap" class="on" title="Aimantation (N)">Aimant</button>
+      <span class="sp"></span>
+      <button data-a="track">+ Piste</button>
+      <input type="range" id="zoom" min="0" max="100" value="40" aria-label="Zoom de la timeline"><button data-a="fit" title="Tout voir (F)">Tout voir</button>
+    </div>
+    <div id="tlBox"><div id="heads"></div><div id="scroll"><div id="ruler"></div><div id="tracks"></div><div id="range" hidden></div><div id="ph"><i></i></div></div></div>
+  </section>
+</main>
+<input type="file" id="file" multiple accept="video/*,audio/*,image/png,image/jpeg,image/webp" hidden>
+<div id="menu" hidden></div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<script src="comp.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
