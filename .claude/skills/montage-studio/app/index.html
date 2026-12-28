@@ -22,7 +22,7 @@
 <nav id="tabs" aria-label="Panneaux"><button data-p="chat" class="on">Discussion</button><button data-p="bin">Rushes</button><button data-p="insp">Réglages</button></nav>
 <main>
   <section id="bin" aria-label="Médiathèque">
-    <div class="seg" role="tablist"><button data-b="media" class="on">Rushes</button><button data-b="titles">Titres</button><button data-b="renders">Rendus</button></div>
+    <div class="seg" role="tablist"><button data-b="media" class="on">Rushes</button><button data-b="titles">Titres</button><button data-b="trans">Transitions</button><button data-b="fx">Effets</button><button data-b="sons">Sons</button><button data-b="renders">Rendus</button></div>
     <div id="binBody"></div>
   </section>
   <section id="view" aria-label="Moniteur">
@@ -52,8 +52,11 @@
     <div id="tools">
       <button data-a="split" title="Couper à la tête de lecture (S)">Couper</button>
       <button data-a="del" title="Supprimer (Suppr)">Supprimer</button>
-      <button data-a="ripple" title="Supprimer et refermer le trou (Maj+Suppr)">Supprimer et raccorder</button>
+      <button data-a="ripple" title="Supprimer et refermer le trou (Maj+Suppr)">Raccorder</button>
       <button data-a="dup" title="Dupliquer (D)">Dupliquer</button>
+      <button data-a="freeze" title="Figer l’image à la tête de lecture, avec flash et déclic">Figer</button>
+      <button data-a="dress" data-menu title="Transitions, mouvements, effets et bruitages en un clic">Habiller ▾</button>
+      <button data-a="beat" title="Trouver les temps forts de la musique">Temps forts</button>
       <button data-a="mark" title="Poser un repère (M)">Repère</button>
       <button data-a="in" title="Début de plage (I)">Début</button><button data-a="out" title="Fin de plage (O)">Fin</button>
       <button data-a="snap" id="snap" class="on" title="Aimantation (N)">Aimant</button>
@@ -67,8 +70,11 @@
 <input type="file" id="file" multiple accept="video/*,audio/*,image/png,image/jpeg,image/webp" hidden>
 <div id="menu" hidden></div>
 <dialog id="dlg"></dialog>
+<div id="claude" hidden aria-hidden="true"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M2 1l15 11-7 1.2L6.4 20z" fill="#03da9f" stroke="#022539" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Claude</span></div>
 <div id="toast" role="status"></div>
 <script src="comp.js"></script>
+<script src="sons.js"></script>
+<script src="auto.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
