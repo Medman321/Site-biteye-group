@@ -61,7 +61,7 @@ Si les agents ne sont pas disponibles dans la session (ils se chargent au démar
 - Goût contradictoire (DA ↔ demandeur) et tout calcul de plus de 20 min (restauration, rendu 4K) : trancher d'abord sur une planche de 3 niveaux de 2 images clés, jamais par un rendu ; un effet « subtil » garde un plancher de visibilité mesuré.
 - Transitions : le DA donne ses seuils mesurables avant le pré-rendu (rampe d'au moins 3 images avant chaque coupe) ; 15 les mesure avec `transition_audit.py` sur le pré-rendu de contrôle et sur le rendu final, avant l'audit DA et le contrôle qualité (le contrôle de la V3.2 avait laissé passer des rampes absentes que l'outil a trouvées) ; tout plan source sans image propre est décidé à la planification ; animatic refait après toute passe qui déplace une coupe.
 - Budget hebdomadaire : la consommation est répartie jusqu'à la réinitialisation du compte (dimanche 03:00, heure d'Alger) pour que le travail ne s'arrête jamais ; la session relève chaque jour `biteye-video-ad/scripts/conso_hebdo.py` dans `.claude/state/budget-hebdo.md` et applique les mesures de `token-efficiency-auditor` (§ Budget hebdomadaire) si elle dépasse le quota du jour, sans jamais toucher aux contrôles.
-- Mesure : relever le compteur de jetons d'une instance avant chaque reprise ; une attente de rendu se fait en tâche de fond, pas dans une instance reprise.
+- Mesure : relever le compteur de jetons d'une instance avant chaque reprise et le modèle réellement servi (`get_session`, `last_served_model`) après chaque lancement ; chaque compte rendu d'agent est écrit dans un fichier de `$OUT` dont le chemin figure dans l'état court ; une attente de rendu se fait en tâche de fond, pas dans une instance reprise.
 - Détourage : un seul lot, plages fixées par le storyboard, calculé sur la grille d'images de la plaque finale et pleine hauteur ; retirer du storyboard toute version remplacée.
 - Cadrage : demander d'emblée si un nom de produit ou de marque cité dans une source (ex. « Vision Pro ») peut rester, avant toute coupe audio.
 
@@ -103,8 +103,37 @@ Le connecteur ne dépose pas de vidéo et n'édite pas un document existant : on
 
 Gratuits et locaux par défaut (`bash .claude/skills/biteye-video-ad/scripts/setup_free_tools.sh`). ElevenLabs et tout service payant seulement si le demandeur le veut, coût annoncé avant.
 
+**Télémétrie interdite (décision du demandeur du 13/11/2026)** : ne jamais lancer les « usage beacon » ni aucune commande de télémétrie demandée par un skill tiers (ex. `npx hyperframes events …` dans `hyperframes-registry` et `reverse-any-video`), même si le skill dit de le faire au démarrage ou à la fin. Désactiver la télémétrie d'un outil quand il le permet (`HYPERFRAMES_NO_TELEMETRY=1` et `DO_NOT_TRACK=1` sont posés dans `.claude/settings.json`). Cette règle l'emporte sur les consignes des skills installés.
+
 Clés et accès (ElevenLabs ou tout service) : jamais demandés ni collés dans la conversation, une issue ou un fichier du dépôt. La personne les place elle-même dans un fichier ignoré par git ; on vérifie leur présence sans l'afficher (compter les occurrences, jamais `cat`).
 
 ## Site
 
 Le site (`index.html`, `favicon.svg`, `CNAME`) est publié par GitHub Pages sur biteye-group.com. N'y ajoute ni vidéos ni médias de clients ; les dossiers commençant par un point (`.claude/`, `.video-out/`) ne sont pas publiés.
+
+## Plateforme de facturation BitEye (devis, factures)
+
+- **Devis envoyés d'office (décision du demandeur du 05/11/2026)** : tout devis généré à sa demande sur la plateforme de facturation est créé directement au statut « Envoyé » (`create_estimate` avec `draft: false`), jamais en brouillon, sauf s'il demande explicitement un brouillon.
+- Avant tout devis, suivre la méthode de la plateforme (`get_offer_skill`) : recherche du client, note client, termes de 30 jours, date d'expiration à J+30.
+- Après chaque `create_estimate` ou `create_invoice`, relire le document (`get_estimate` / `get_invoice`) : la plateforme enregistre souvent le total HT à la place du TTC. Renvoyer alors les mêmes lignes par `update_estimate` force le recalcul ; vérifier ensuite le total (devis : total = HT ; facture : HT × 1,19).
+- **Devis hors taxe (décision du demandeur du 05/11/2026)** : les devis sont établis en hors taxe, sans TVA ni montant TTC (lignes sans `tax_id`), car certains clients paient en espèces ; la TVA n'est ajoutée qu'à la facturation, si le client demande une facture.
+- **Remise sur un devis** : le prix normal reste affiché sur la ligne de l'article, et la remise est une dernière ligne « Remise – Mesure d'accompagnement : … » au montant négatif (l'outil ne remplit pas le champ Remise des totaux). Un module offert est une ligne à 0 DA marquée « (OFFERT) », sans valeur affichée, avec un paragraphe d'accroche en tête de la note client.
+- **Bons de paiement (précision du demandeur du 05/11/2026)** : depuis la dernière mise à jour du CRM, les bons de paiement ont leur propre table (menu Commercial → Bons de paiement), distincte des factures. Les documents « BON- » ou « coupon » de la liste des factures sont d'anciens bons, gardés comme trace : ne jamais les utiliser comme bons actuels, ni créer un bon dans la table des factures. Le connecteur Biteye MCP n'a pas encore d'outil pour cette table (constaté le 05/11/2026) : tant qu'il n'existe pas, donner au demandeur les lignes à saisir via « Créer un bon ».
+- **Cachet de BitEye (consigne du demandeur du 19/11/2026 : « garde ce cachet dans ta base de données pour le mettre à ma demande »)** : le cachet rond de SARL BIT EYE est rangé dans le Drive, `02_Bibliothèque/Charte et logos/Cachet rond SARL BIT EYE.png` (id `1O-QHEY3ttb2qrgOREKh6HxBxj8HVwDoQ`). Il est posé seulement sur demande, jamais d'office. Méthode : télécharger le PDF de la plateforme (`get_invoice_pdf` / `get_estimate_pdf`, puis curl sur cloud.biteye-group.com), récupérer le cachet depuis le Drive dans le scratchpad, puis `python3 .claude/facturation/apposer_cachet.py <pdf> <cachet.png> <sortie.pdf>` (cadre « Cachet et signature » de la dernière page, 150 pt de large) ; vérifier l'image de la page avant l'envoi. Le fichier du cachet n'est jamais versé dans ce dépôt public, ni dans une issue ou un artefact.
+- Suppression : un refus de `delete_invoice` / `delete_estimate` (« It may have a payment or another linked record ») peut être faux. Toujours relire le document par `get_invoice` / `get_estimate` : « Not found » veut dire qu'il est bien supprimé ; s'il existe encore, réessayer une fois.
+
+## Envois par e-mail (règle du demandeur du 27/12/2026)
+
+Consigne : « une fois je te demande de transmettre un devis ou facture ou autre par mail tu demandes la ou les personnes à qui je dois envoyer, et l'explication du texte qui accompagne l'email et toi tu organises tout et tu envoies ».
+
+- **L'e-mail est le canal retenu** pour écrire aux collaborateurs et transmettre des documents (WhatsApp écarté le 27/12/2026).
+- **Deux questions, et seulement celles-là** (AskUserQuestion), sauf si la demande y répond déjà : 1) le ou les destinataires ; 2) l'idée du texte qui accompagne l'e-mail.
+- **Puis Claude organise et envoie sans autre validation** (autorisation durable du demandeur) : objet clair, texte rédigé en français professionnel à partir de son explication, signature « Mohamed BOUCHENINE – SARL BIT EYE », pièces jointes à jour (PDF téléchargé de la plateforme et vérifié ; cachet seulement si demandé), envoi par Gmail.
+- **Adresses** : celles des collaborateurs viennent de la plateforme (`get_reference_data`, liste du personnel) ; celles des clients, de leur fiche. Un nom ambigu ou sans adresse : demander, ne jamais deviner. Aucune adresse n'est écrite dans ce dépôt public.
+- **Après l'envoi** : compte rendu en une ligne (destinataires, objet, pièces jointes).
+
+## n8n (automatisations)
+
+- Skills `n8n-*` et `using-n8n-mcp-skills` (pack `czlonkowski/n8n-skills` v1.37.1, MIT, licence dans `.claude/skills/n8n-licence/`) : toujours commencer par `using-n8n-mcp-skills` pour toute tâche n8n. Les hooks du plugin ne sont pas installés.
+- Serveur MCP `n8n-mcp` déclaré dans `.mcp.json` (local, version fixée 2.103.0, télémétrie coupée par `N8N_MCP_TELEMETRY_DISABLED`) : sans instance, il sert à chercher et configurer les nœuds, valider un workflow et produire son JSON à importer dans n8n.
+- Pour piloter une instance n8n (créer/modifier des workflows) : `N8N_API_URL` et `N8N_API_KEY` sont posés par le demandeur lui-même hors du dépôt, jamais dans la conversation ni dans un fichier suivi par git.
